@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next
+/out
+
+# env（秘密情報。.env.example のみ共有）
+.env
+.env.test
+.env*.local
+
+# prisma 生成物
+/prisma/generated
+
+# misc
+.DS_Store
+*.log
+*.tsbuildinfo

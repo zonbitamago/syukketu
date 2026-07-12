@@ -1,0 +1,25 @@
+# 開発・テスト用のローカル Postgres（本番は Neon / ADR-002。これは開発補助）。
+# 起動: docker compose up -d / 停止: docker compose down / データ削除: docker compose down -v
+services:
+  db:
+    image: postgres:16
+    container_name: syukketu-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: syukketu # 開発用DB
+    ports:
+      - "5432:5432"
+    volumes:
+      - syukketu-pgdata:/var/lib/postgresql/data
+      # 初回起動時のみ実行され、統合テスト用DB(syukketu_test)を追加作成する。
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d syukketu"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  syukketu-pgdata:

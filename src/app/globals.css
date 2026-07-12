@@ -1,0 +1,775 @@
+/* リセット＋基本スタイル。スマホ縦（横スクロール禁止）を全幅で守る（§5）。
+   出欠色は CSS 変数で一元管理し、StatusBadge / 出欠ボタンが参照する。 */
+
+:root {
+  /* 出欠色（出席=緑 / 欠席=灰 / 未定=黄）。 */
+  --color-attend: #1f9d55;
+  --color-attend-bg: #e3f6ea;
+  --color-absent: #6b7280;
+  --color-absent-bg: #eceef1;
+  --color-undecided: #b7791f;
+  --color-undecided-bg: #fdf3d7;
+
+  --color-text: #1a1a1a;
+  --color-text-muted: #6b7280;
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-border: #e2e4e8;
+  --color-accent: #2563eb;
+  --color-accent-contrast: #ffffff;
+
+  --radius: 12px;
+  --space: 12px;
+  --app-max-width: 480px;
+  --tap-min: 44px;
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  /* どの幅でも横スクロールを生まない（§5 最重要）。 */
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* アプリの器：PC でも中央寄せ・最大幅で縦1カラムを保つ。 */
+.app-shell {
+  width: 100%;
+  max-width: var(--app-max-width);
+  margin-inline: auto;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  padding: 0;
+}
+
+.app-main {
+  padding: var(--space);
+  /* 子が親幅を超えて横スクロールを起こさないための保険。 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space);
+}
+
+.app-header__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space);
+  margin-block-end: var(--space);
+}
+
+/* ---- StatusBadge ---- */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.status-badge--md {
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.status-badge--sm {
+  padding: 2px 8px;
+  font-size: 0.72rem;
+}
+
+.status-badge--attend {
+  color: var(--color-attend);
+  background: var(--color-attend-bg);
+}
+
+.status-badge--absent {
+  color: var(--color-absent);
+  background: var(--color-absent-bg);
+}
+
+.status-badge--undecided {
+  color: var(--color-undecided);
+  background: var(--color-undecided-bg);
+}
+
+/* ---- SegmentedButtons ---- */
+.segmented {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.segmented__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 10px 8px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-weight: 700;
+  transition: transform 0.05s ease;
+}
+
+.segmented__btn:active {
+  transform: scale(0.98);
+}
+
+.segmented__btn--active {
+  color: var(--color-accent-contrast);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* 出欠色のアクティブ装飾（activeClassName 経由）。 */
+.segmented__btn--attend.segmented__btn--active {
+  background: var(--color-attend);
+  border-color: var(--color-attend);
+}
+
+.segmented__btn--absent.segmented__btn--active {
+  background: var(--color-absent);
+  border-color: var(--color-absent);
+}
+
+.segmented__btn--undecided.segmented__btn--active {
+  background: var(--color-undecided);
+  border-color: var(--color-undecided);
+}
+
+/* ---- Tabs ---- */
+.tabs__list {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--color-border);
+  margin-block-end: var(--space);
+}
+
+.tabs__tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  border-bottom: 3px solid transparent;
+}
+
+.tabs__tab--active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+}
+
+/* ---- EmptyState ---- */
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--color-text-muted);
+}
+
+.empty-state__title {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.empty-state__desc {
+  margin-block-start: 6px;
+  font-size: 0.9rem;
+}
+
+.empty-state__action {
+  margin-block-start: 16px;
+}
+
+/* ---- 汎用 ---- */
+.stack > * + * {
+  margin-block-start: var(--space);
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: 10px 16px;
+  border: none;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: 700;
+}
+
+/* ---- 練習一覧 / カード ---- */
+.practice-card__link {
+  display: block;
+  color: inherit;
+}
+
+.practice-card__date {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.practice-card__time {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.practice-card__place {
+  margin-block-start: 4px;
+}
+
+.practice-card__note {
+  margin-block-start: 4px;
+  font-size: 0.85rem;
+}
+
+/* 一覧カードの全体状況（出席/欠席/未定の人数バッジ）。横並びだが折り返して横スクロールしない。 */
+.practice-card__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 10px;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.count-badge--attend {
+  color: var(--color-attend);
+  background: var(--color-attend-bg);
+}
+
+.count-badge--absent {
+  color: var(--color-absent);
+  background: var(--color-absent-bg);
+}
+
+.count-badge--undecided {
+  color: var(--color-undecided);
+  background: var(--color-undecided-bg);
+}
+
+/* 未回答の強調（催促の材料・F-14）。 */
+.practice-card__unanswered {
+  margin-block-start: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-undecided);
+}
+
+/* 一覧上部の一括入力への導線。 */
+.block-link {
+  display: flex;
+  width: 100%;
+  margin-block-end: var(--space);
+}
+
+/* ---- 管理メニュー（ホーム下部・控えめ） ---- */
+.manage-nav {
+  margin-block-start: calc(var(--space) * 2);
+  padding-block-start: var(--space);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.manage-nav__title {
+  width: 100%;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.manage-nav__link {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* ---- 練習詳細ヘッダ ---- */
+.app-header__back,
+.app-header__nav {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.practice-detail__note {
+  margin-block-start: 6px;
+  font-size: 0.9rem;
+}
+
+/* ---- パート別集計 ---- */
+.part-summary__name {
+  font-weight: 700;
+}
+
+.part-summary__total {
+  font-size: 0.85rem;
+}
+
+.part-summary__counts {
+  display: flex;
+  gap: 12px;
+  margin-block-start: 8px;
+}
+
+.part-summary__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.part-summary__count b {
+  font-size: 1.05rem;
+}
+
+.part-summary__grand {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+/* ---- 個人別 / 未回答 ---- */
+.member-list__part,
+.unanswered .member-list__part {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-block-end: 8px;
+}
+
+.member-list__row {
+  padding-block: 8px;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.member-list__row:first-child {
+  border-block-start: none;
+}
+
+.member-list__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.unanswered__count {
+  font-size: 0.9rem;
+  margin-block-end: 8px;
+}
+
+/* ---- 自分の出欠入力 ---- */
+.member-picker__label {
+  display: block;
+  font-weight: 700;
+  margin-block-end: 6px;
+}
+
+.member-picker__select {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+/* ---- 自分を選ぶ（パート先選択のドリルダウン） ---- */
+.self-picker__hint {
+  font-size: 0.85rem;
+  margin-block-end: 8px;
+}
+
+/* パート選択チップ（横スクロールせず折り返す） */
+.self-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.self-picker__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap-min);
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.self-picker__chip-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+/* パート内の氏名リスト（1人=1行の縦リスト） */
+.self-picker__crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 10px;
+}
+
+.self-picker__back {
+  min-height: var(--tap-min);
+  padding: 4px 8px;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.self-picker__crumb-part {
+  font-weight: 700;
+}
+
+.self-picker__members {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.self-picker__member {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  text-align: start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 選択済み（あなた: 〇〇 [変更]） */
+.self-picker__current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap-min);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.self-picker__name {
+  font-weight: 700;
+}
+
+.self-picker__part {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.self-picker__change {
+  flex-shrink: 0;
+  min-height: var(--tap-min);
+  padding: 4px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.attendance-input {
+  margin-block-start: 16px;
+}
+
+.attendance-input__label {
+  font-weight: 700;
+  margin-block-end: 8px;
+}
+
+.attendance-input__error {
+  margin-block-start: 8px;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ---- 自分の出欠 一括入力 ---- */
+.bulk-attendance__hint {
+  margin-block-start: 16px;
+}
+
+.bulk-attendance__list {
+  margin-block-start: 16px;
+}
+
+.bulk-attendance__row {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space);
+  margin-block-end: var(--space);
+}
+
+/* 行内の AttendanceInput は先頭要素なので上マージンを詰める。 */
+.bulk-attendance__row .attendance-input {
+  margin-block-start: 0;
+}
+
+.bulk-attendance__place {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin-block-start: 2px;
+}
+
+/* ---- フォーム（練習/団員/パート） ---- */
+.pform__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pform__field > span {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.pform__field input,
+.pform__field select,
+.pform__field textarea {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.pform__field textarea {
+  min-height: auto;
+  resize: vertical;
+}
+
+.pform__error {
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.link-danger {
+  border: none;
+  background: transparent;
+  color: #b91c1c;
+  font-weight: 700;
+  padding: 8px;
+  min-height: var(--tap-min);
+}
+
+.link-action {
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: 700;
+  padding: 8px;
+  min-height: var(--tap-min);
+}
+
+.link-muted {
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-weight: 700;
+  padding: 8px;
+  min-height: var(--tap-min);
+}
+
+/* 団員カードの操作（編集・退団）。横に並べる */
+.member-actions {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ---- 団員管理：パート別アコーディオン ---- */
+.member-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.part-group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.part-group__summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap-min);
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none; /* デフォルトの三角マーカーを消す */
+}
+
+.part-group__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 自前の開閉マーカー（開くと回転） */
+.part-group__summary::before {
+  content: "▶";
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  transition: transform 0.15s ease;
+}
+
+.part-group[open] > .part-group__summary::before {
+  transform: rotate(90deg);
+}
+
+.part-group__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.part-group__count {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+  background: var(--color-bg);
+  border-radius: 999px;
+  padding: 1px 10px;
+}
+
+/* 開いたパート内の団員リスト */
+.part-group > ul {
+  list-style: none;
+  padding: 0 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.part-manager__actions {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.part-manager__actions button {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.part-manager__actions button:disabled {
+  opacity: 0.4;
+}

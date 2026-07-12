@@ -1,0 +1,79 @@
+// 出欠くん — Prisma スキーマ（単一のスキーマ定義。ADR-003）
+// 出典: docs/design/components/domain-model.md（⑩.1）
+// エンティティ: Part / Member / Practice / Attendance
+// 不変条件: INV-1(出欠は practiceId×memberId で一意) / INV-2(status は3区分) /
+//           INV-3(1人1パート・Part は物理削除せず active=false) / INV-5(退団者は除外だが記録は保持)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" // Neon Serverless Postgres（ADR-002）
+  url      = env("DATABASE_URL")
+}
+
+/// 出欠区分（business-data 2.1 / INV-2）。初期状態は undecided。未回答（行なし）も集計上 undecided 扱い。
+enum AttendanceStatus {
+  attend // 出席
+  absent // 欠席
+  undecided // 未定（初期状態）
+}
+
+/// パート（楽器区分マスタ）。スコア順で表示。物理削除せず active で無効化（INV-3）。
+model Part {
+  id        String   @id @default(cuid())
+  name      String // 表示名（例: フルート）
+  sortOrder Int // スコア順（集計・一覧の並び）
+  active    Boolean  @default(true) // 採用中か
+  createdAt DateTime @default(now())
+
+  members Member[]
+
+  @@index([sortOrder])
+}
+
+/// 団員。1人1パート（D-05）。退団で active=false（F-33, INV-5）。
+model Member {
+  id        String   @id @default(cuid())
+  name      String // 氏名
+  partId    String // 所属パート（1人1パート）
+  active    Boolean  @default(true) // 在団中か
+  createdAt DateTime @default(now())
+
+  part        Part         @relation(fields: [partId], references: [id])
+  attendances Attendance[]
+
+  @@index([partId, active]) // パート別の在団メンバー抽出（domain-model §6）
+}
+
+/// 練習（1回の練習予定）。運営が登録/編集/削除（F-20/21）。
+model Practice {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date // 練習日
+  startTime DateTime @db.Time(0) // 開始
+  endTime   DateTime @db.Time(0) // 終了
+  place     String // 場所
+  note      String? // 備考（任意）
+  createdAt DateTime @default(now())
+
+  attendances Attendance[]
+
+  @@index([date]) // 一覧・並び（domain-model §6）
+}
+
+/// 出欠回答（練習×団員）。書き込みは必ず upsert（INV-1）。締め切りなし＝いつでも変更可（D-04）。
+model Attendance {
+  id         String           @id @default(cuid())
+  practiceId String
+  memberId   String
+  status     AttendanceStatus @default(undecided)
+  comment    String? // 一言（任意・F-04）
+  updatedAt  DateTime         @updatedAt
+
+  practice Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade) // 練習削除(F-21)で出欠も削除
+  member   Member   @relation(fields: [memberId], references: [id]) // 団員は物理削除しない(INV-5)。既定Restrictで記録を保護
+
+  @@unique([practiceId, memberId]) // INV-1（DB複合ユニーク制約）
+  @@index([practiceId]) // 練習ごとの集計取得（domain-model §6）
+}
